@@ -16,7 +16,11 @@ import type { ChannelDeliveryPolicy } from "../../protocol/delivery-policy.js";
 import { saveInboundMedia } from "../../bridge/inbound-media-store.js";
 import { buildRouteKey } from "../../protocol/channel.js";
 import { FileWeixinAccountStore, normalizeWeixinAccountId, type StoredWeixinAccount, type WeixinAccountStore } from "./weixin-account-store.js";
-import { WeixinApiClient, type WeixinApiClientOptions } from "./weixin-api.js";
+import {
+  OPENCLAW_WEIXIN_REFERENCE_VERSION,
+  WeixinApiClient,
+  type WeixinApiClientOptions,
+} from "./weixin-api.js";
 import {
   WeixinMessageItemType,
   WeixinMessageState,
@@ -82,7 +86,7 @@ interface CachedTypingTicket {
 
 const DEFAULT_BASE_URL = "https://ilinkai.weixin.qq.com";
 const DEFAULT_BOT_TYPE = "3";
-const SESSION_EXPIRED_ERRCODE = -14;
+const STALE_TOKEN_ERRCODE = -14;
 const TYPING_TICKET_TTL_MS = 20 * 60 * 1000;
 const GETCONFIG_PROBE_INTERVAL_MS = 30_000;
 const DEFAULT_OUTBOUND_MIN_INTERVAL_MS = 1200;
@@ -141,7 +145,7 @@ export class WeixinAdapter implements ChannelAdapter {
 
   constructor(private readonly options: WeixinAdapterOptions = {}) {
     this.id = options.id ?? "weixin";
-    this.sourceVersion = options.sourceVersion ?? "2.4.4";
+    this.sourceVersion = options.sourceVersion ?? OPENCLAW_WEIXIN_REFERENCE_VERSION;
     this.botType = options.botType ?? DEFAULT_BOT_TYPE;
     this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
     this.cdnBaseUrl = options.cdnBaseUrl ?? DEFAULT_WEIXIN_CDN_BASE_URL;
@@ -526,12 +530,12 @@ export class WeixinAdapter implements ChannelAdapter {
           getUpdatesBuf,
           timeoutMs: this.longPollTimeoutMs,
         });
-        if (response.ret === SESSION_EXPIRED_ERRCODE || response.errcode === SESSION_EXPIRED_ERRCODE) {
+        if (response.ret === STALE_TOKEN_ERRCODE || response.errcode === STALE_TOKEN_ERRCODE) {
           this.status = {
             ...this.status,
             state: "login_required",
             account: account.accountId,
-            lastError: "weixin session expired, login required",
+            lastError: "weixin token is stale, login required",
           };
           return;
         }

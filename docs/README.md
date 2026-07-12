@@ -28,6 +28,12 @@
 - `weixin-ret2-context-token.zh-CN.md`
   微信 `sendmessage ret=-2` 与 `context_token` 问题说明。包含大白话解释、专业排障判断、现有缓解策略和后续优化方向。
 
+- `openclaw-weixin-2.4.6-alignment.zh-CN.md`
+  记录 `openclaw-weixin` 2.4.4 到 2.4.6 的源码差异、Chat-Codex 映射和兼容结论。
+
+- `codex-scheduled-notification.zh-CN.md`
+  Codex CLI/自动化任务完成后，通过 `notify` 回调把最终结果推送到指定、已配对微信 route 的配置与安全边界。
+
 - `multi-channel-design.zh-CN.md`
   多渠道接入与会话绑定设计。说明多渠道同时对话、routeKey、session 唯一归属、ChannelRegistry、并发模型和后续实施顺序。
 

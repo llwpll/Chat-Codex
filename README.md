@@ -36,6 +36,7 @@
 <a href="#开发命令">开发命令</a> ·
 <a href="#技术架构">技术架构</a> ·
 <a href="#聊天内命令">聊天内命令</a> ·
+<a href="#codex-定时任务通知">Codex 定时任务通知</a> ·
 <a href="#文件发送">文件发送</a> ·
 <a href="#文档">文档</a> ·
 <a href="#许可证">许可证</a>
@@ -264,6 +265,46 @@ Codex CLI / Codex app-server
 | `/compact` | 压缩当前 session 的历史上下文，需 `/compact confirm` 确认 |
 | `/progress [silent\|brief\|realtime]` | 当前聊天的进度投递模式；微信只支持 `silent/brief`，飞书支持 `realtime/silent/brief` |
 | `/fff` | 微信专用静默刷新，不进入 Codex，不发送回复 |
+
+## Codex 定时任务通知
+
+Chat-Codex 可以把外部 Codex CLI/自动化任务的完成结果推送到已经配对的微信私聊。先让目标微信聊天完成 Chat-Codex 配对，再查看可用 route：
+
+```bash
+chat-codex notify routes
+```
+
+手动验证指定聊天：
+
+```bash
+chat-codex notify send \
+  --route "<weixin-route-key>" \
+  --title "定时任务完成" \
+  --status success \
+  --message "测试全部通过"
+```
+
+如果目标微信 route 已绑定某个 Codex session，也可以按 session 投递：
+
+```bash
+chat-codex notify send --session "<codex-session-id>" --message "任务完成"
+```
+
+Codex CLI 的 `notify` 配置会在回调命令末尾附加 JSON 参数。固定投递到指定微信聊天时，在 `~/.codex/config.toml` 中配置：
+
+```toml
+notify = [
+  "/absolute/path/to/chat-codex",
+  "notify",
+  "codex",
+  "--route",
+  "<weixin-route-key>",
+]
+```
+
+`notify codex` 会读取回调中的 `last-assistant-message`、`thread-id`、`cwd` 和事件类型，生成微信通知。未显式指定 `--route` 时，它会尝试按回调的 Codex session 查找当前绑定微信聊天。
+
+通知只允许发往已经配对的微信 route。结果超过微信单条通知长度时会截断，并提示在 Codex 中查看完整输出。详细配置、标准输入用法以及保留现有通知回调的方法见 `docs/codex-scheduled-notification.zh-CN.md`。
 
 ## 文件发送
 

@@ -39,6 +39,9 @@ test("CLI help documents the chat-codex main entry", () => {
   assert.match(help, /chat-codex\s+启动统一交互入口/);
   assert.match(help, /chat-codex version\s+查看 Chat-Codex 和 Node\.js 版本/);
   assert.match(help, /-v, --version\s+输出版本号/);
+  assert.match(help, /notify routes \[--json\]\s+列出可接收外部通知的聊天 route/);
+  assert.match(help, /notify send\s+向指定 route 或 Codex session 推送消息/);
+  assert.match(help, /notify codex\s+接收 Codex notify JSON 并推送任务结果/);
   assert.doesNotMatch(help, /codex-wechat-bridge codex/);
 });
 

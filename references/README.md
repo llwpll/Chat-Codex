@@ -15,31 +15,31 @@
 本项目只参考 `@tencent-weixin/openclaw-weixin` 这个 npm 包里的微信通讯能力，不需要下载完整 OpenClaw 源码，也不依赖 OpenClaw CLI、gateway、host runtime 或 channel runtime。
 
 - 包名：`@tencent-weixin/openclaw-weixin`
-- 当前适配参考版本：`2.4.3`
+- 当前适配参考版本：`2.4.6`
 - 本地临时目录：`openclaw-weixin-npm/`
-- 解包后源码：`openclaw-weixin-npm/extracted/openclaw-weixin-2.4.3/`
+- 解包后源码：`openclaw-weixin-npm/extracted/openclaw-weixin-2.4.6/`
 
 在项目根目录执行：
 
 ```bash
 mkdir -p openclaw-weixin-npm
-npm pack @tencent-weixin/openclaw-weixin@2.4.3 --pack-destination openclaw-weixin-npm
+npm pack @tencent-weixin/openclaw-weixin@2.4.6 --pack-destination openclaw-weixin-npm
 rm -rf openclaw-weixin-npm/extracted
 mkdir -p openclaw-weixin-npm/extracted
-tar -xzf openclaw-weixin-npm/tencent-weixin-openclaw-weixin-2.4.3.tgz -C openclaw-weixin-npm/extracted
-mv openclaw-weixin-npm/extracted/package openclaw-weixin-npm/extracted/openclaw-weixin-2.4.3
+tar -xzf openclaw-weixin-npm/tencent-weixin-openclaw-weixin-2.4.6.tgz -C openclaw-weixin-npm/extracted
+mv openclaw-weixin-npm/extracted/package openclaw-weixin-npm/extracted/openclaw-weixin-2.4.6
 ```
 
 可选校验：
 
 ```bash
-shasum -a 256 openclaw-weixin-npm/tencent-weixin-openclaw-weixin-2.4.3.tgz
+shasum -a 256 openclaw-weixin-npm/tencent-weixin-openclaw-weixin-2.4.6.tgz
 ```
 
 当前已知 SHA-256：
 
 ```text
-422ee96c2fca294d6d80c193c2797d2a046cb8b512b84b0705c85865f0251bb7  tencent-weixin-openclaw-weixin-2.4.3.tgz
+ef1c3600ca2fc0ee9076c1327af1e0d5d2e8e19fbb61e9f56c961fcde0bd07f6  tencent-weixin-openclaw-weixin-2.4.6.tgz
 ```
 
 常用参考文件：

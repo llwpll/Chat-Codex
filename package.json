@@ -1,17 +1,17 @@
 {
   "name": "chat-codex",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Connect local Codex to Weixin and Feishu through a terminal TUI.",
   "author": "小黄 and Codex",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://github.com/uluckyXH/Chat-Codex#readme",
+  "homepage": "https://github.com/llwpll/Chat-Codex#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/uluckyXH/Chat-Codex.git"
+    "url": "git+https://github.com/llwpll/Chat-Codex.git"
   },
   "bugs": {
-    "url": "https://github.com/uluckyXH/Chat-Codex/issues"
+    "url": "https://github.com/llwpll/Chat-Codex/issues"
   },
   "keywords": [
     "codex",

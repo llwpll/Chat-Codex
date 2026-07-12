@@ -828,7 +828,7 @@ test("WeixinAdapter submits verify code when QR login requires pairing code", as
   assert.ok(statusUrls.some((url) => url.includes("verify_code=1234")));
 });
 
-test("WeixinAdapter marks channel login_required when getupdates reports expired session", async () => {
+test("WeixinAdapter marks channel login_required when getupdates reports a stale token", async () => {
   const store = new FileWeixinAccountStore(tempStateDir());
   store.saveAccount({
     accountId: "abc-im-bot",
@@ -840,7 +840,7 @@ test("WeixinAdapter marks channel login_required when getupdates reports expired
     const url = String(input);
     if (url.includes("notifystart")) return jsonResponse({});
     if (url.includes("getupdates")) {
-      return jsonResponse({ ret: -14, errcode: -14, errmsg: "session expired" });
+      return jsonResponse({ ret: -14, errcode: -14, errmsg: "stale token" });
     }
     throw new Error(`unexpected fetch ${url}`);
   };
@@ -857,7 +857,7 @@ test("WeixinAdapter marks channel login_required when getupdates reports expired
   const status = await adapter.getStatus();
   assert.equal(status.state, "login_required");
   assert.equal(status.account, "abc-im-bot");
-  assert.match(status.lastError ?? "", /session expired/);
+  assert.match(status.lastError ?? "", /token is stale/);
 });
 
 test("WeixinAdapter can report connected from stored account without starting polling", async () => {

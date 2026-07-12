@@ -24,6 +24,7 @@ import { resolveNewSessionWorkdir } from "./codex/workdir.js";
 import { ConsoleLogger } from "./logging/logger.js";
 import { CHAT_CODEX_DISPLAY_NAME, chatCodexTitle, chatCodexVersion, chatCodexVersionSummary } from "./runtime/package-info.js";
 import { formatLocalDateTime } from "./time/display-time.js";
+import { runNotifyCli } from "./notifications/notify-cli.js";
 
 interface StartupOptions {
   session?: string;
@@ -77,6 +78,11 @@ async function main(argv: string[]): Promise<void> {
 
   if (area === "test") {
     await runMockCodexFlow();
+    return;
+  }
+
+  if (area === "notify") {
+    await runNotifyCli([command, ...rest].filter((value): value is string => value !== undefined));
     return;
   }
 
@@ -483,6 +489,9 @@ function printHelp(): void {
     "  chat-codex weixin status           查看 WeixinAdapter 当前状态",
     "  chat-codex weixin login            显示终端二维码并等待微信扫码登录",
     "  chat-codex feishu status           查看飞书配置和连接状态",
+    "  chat-codex notify routes [--json]  列出可接收外部通知的聊天 route",
+    "  chat-codex notify send             向指定 route 或 Codex session 推送消息",
+    "  chat-codex notify codex            接收 Codex notify JSON 并推送任务结果",
     "  chat-codex start                   当前等同 terminal mock",
     "",
     `${CHAT_CODEX_DISPLAY_NAME}: ${chatCodexVersion()}`,

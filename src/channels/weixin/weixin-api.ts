@@ -14,6 +14,14 @@ import type {
 
 export type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>;
 
+export const OPENCLAW_WEIXIN_REFERENCE_VERSION = "2.4.6";
+
+export interface WeixinFetchErrorClassification {
+  type: "dns" | "tcp" | "tls" | "timeout" | "unknown";
+  description: string;
+  code?: string;
+}
+
 export interface WeixinApiClientOptions {
   baseUrl?: string;
   fetch?: FetchLike;
@@ -32,7 +40,7 @@ export class WeixinApiClient {
   constructor(options: WeixinApiClientOptions = {}) {
     this.baseUrl = options.baseUrl ?? "https://ilinkai.weixin.qq.com";
     this.fetchImpl = options.fetch ?? fetch;
-    this.channelVersion = options.channelVersion ?? "2.4.4";
+    this.channelVersion = options.channelVersion ?? OPENCLAW_WEIXIN_REFERENCE_VERSION;
     this.botAgent = options.botAgent ?? "CodexWeChatMiddleware/0.1.0";
     this.appId = options.appId ?? "bot";
   }
@@ -230,6 +238,16 @@ export class WeixinApiClient {
         ...init,
         ...(controller ? { signal: controller.signal } : {}),
       });
+    } catch (error) {
+      const classified = classifyWeixinFetchError(error);
+      const enriched = new Error(
+        `weixin fetch failed: type=${classified.type} description=${classified.description}`
+          + `${classified.code ? ` code=${classified.code}` : ""}`
+          + ` url=${redactWeixinUrl(url)} timeoutMs=${timeoutMs ?? "none"}`,
+        { cause: error },
+      );
+      if (error instanceof Error) enriched.name = error.name;
+      throw enriched;
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -271,6 +289,59 @@ export class WeixinApiClient {
       "iLink-App-ClientVersion": String(buildClientVersion(this.channelVersion)),
     };
   }
+}
+
+/** Mirrors the network diagnostics introduced by openclaw-weixin 2.4.5. */
+export function classifyWeixinFetchError(error: unknown): WeixinFetchErrorClassification {
+  if (error instanceof Error && error.name === "AbortError") {
+    return { type: "timeout", description: "request timeout" };
+  }
+
+  const cause = (error as NodeJS.ErrnoException | undefined)?.cause;
+  const causeCode = typeof cause === "object" && cause !== null && "code" in cause
+    ? String((cause as NodeJS.ErrnoException).code ?? "")
+    : "";
+  const directCode = typeof error === "object" && error !== null && "code" in error
+    ? String((error as NodeJS.ErrnoException).code ?? "")
+    : "";
+  const code = causeCode || directCode;
+  const searchable = `${String(cause ?? error ?? "")} ${code}`;
+
+  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(searchable)) {
+    return withCode("dns", "DNS resolution failed, check DNS configuration", code);
+  }
+  if (/ECONNREFUSED/i.test(searchable)) {
+    return withCode("tcp", "TCP connection refused", code);
+  }
+  if (/UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH/i.test(searchable)) {
+    return withCode("tcp", "TCP connection timeout or unreachable", code);
+  }
+  if (/UND_ERR_SOCKET|SSL|TLS|CERT|UNABLE_TO_VERIFY|DEPTH_ZERO/i.test(searchable)) {
+    return withCode("tls", "TLS handshake error", code);
+  }
+  return { type: "unknown", description: "network request failed" };
+}
+
+export function redactWeixinUrl(value: string): string {
+  try {
+    const url = new URL(value);
+    for (const key of [...url.searchParams.keys()]) {
+      if (/token|ticket|auth|secret|key|param|qrcode|code/i.test(key)) {
+        url.searchParams.set(key, "[redacted]");
+      }
+    }
+    return url.toString();
+  } catch {
+    return value.replace(/([?&](?:token|ticket|auth|secret|key|param|qrcode|code)[^=]*=)[^&\s]*/gi, "$1[redacted]");
+  }
+}
+
+function withCode(
+  type: WeixinFetchErrorClassification["type"],
+  description: string,
+  code: string,
+): WeixinFetchErrorClassification {
+  return code ? { type, description, code } : { type, description };
 }
 
 function buildClientVersion(version: string): number {
